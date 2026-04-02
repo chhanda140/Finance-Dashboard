@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FinFlow – Finance Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@300;400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 18 18" fill="none">
+          <path d="M9 2L15 6V12L9 16L3 12V6L9 2Z" fill="#0a0c10" stroke="#0a0c10" stroke-width="0.5"/>
+          <path d="M9 5L12 7V11L9 13L6 11V7L9 5Z" fill="#c8f542"/>
+        </svg>
+      </div>
+      <span class="logo-text">Fin<span>Flow</span></span>
+    </div>
+
+    <nav class="nav">
+      <div class="nav-label">Main</div>
+      <div class="nav-item active" onclick="showPage('dashboard',this)" data-page="dashboard">
+        <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="1" width="6" height="6" rx="1.5"/><rect x="9" y="1" width="6" height="6" rx="1.5"/><rect x="1" y="9" width="6" height="6" rx="1.5"/><rect x="9" y="9" width="6" height="6" rx="1.5"/></svg>
+        Overview
+      </div>
+      <div class="nav-item" onclick="showPage('transactions',this)" data-page="transactions">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 5h12M2 8h8M2 11h6"/></svg>
+        Transactions
+      </div>
+      <div class="nav-item" onclick="showPage('insights',this)" data-page="insights">
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="2,12 5,7 8,9 11,4 14,6"/></svg>
+        Insights
+      </div>
+    </nav>
+
+    <div class="role-switcher">
+      <div class="role-label">Switch Role</div>
+      <div class="role-toggle">
+        <button class="role-btn active" onclick="setRole('admin',this)">Admin</button>
+        <button class="role-btn" onclick="setRole('viewer',this)">Viewer</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="topbar">
+      <div class="page-title" id="pageTitle">Overview</div>
+      <div class="topbar-right">
+        <div class="search-box">
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="#7a7f8e" stroke-width="1.5">
+            <circle cx="7" cy="7" r="5"/><path d="M11 11l3 3"/>
+          </svg>
+          <input type="text" placeholder="Search transactions..." id="globalSearch" oninput="handleSearch(this.value)">
+        </div>
+        <span class="role-badge admin" id="roleBadge">Admin</span>
+        <div class="avatar" id="avatarEl">A</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- DASHBOARD PAGE -->
+      <div class="page active" id="page-dashboard">
+        <div class="tabs">
+          <button class="tab active" onclick="setTimeFilter('1M',this)">1M</button>
+          <button class="tab" onclick="setTimeFilter('3M',this)">3M</button>
+          <button class="tab" onclick="setTimeFilter('6M',this)">6M</button>
+          <button class="tab" onclick="setTimeFilter('1Y',this)">1Y</button>
+        </div>
+
+        <div class="cards-grid">
+          <div class="card balance">
+            <div class="card-icon" style="background:rgba(200,245,66,0.1)">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="#c8f542"><path d="M10 2a8 8 0 100 16A8 8 0 0010 2zm1 11H9v-2h2v2zm0-4H9V6h2v3z"/></svg>
+            </div>
+            <div class="card-label"><span class="card-dot" style="background:var(--accent)"></span>Total Balance</div>
+            <div class="card-value" style="color:var(--accent)" id="totalBalance">$24,380.50</div>
+            <div class="card-change up">↑ 8.4% from last month</div>
+          </div>
+          <div class="card income-card">
+            <div class="card-icon" style="background:rgba(66,245,167,0.1)">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="#42f5a7"><path d="M10 3l2 4 4 .6-3 2.9.7 4L10 12l-3.7 2 .7-4L4 7.6 8 7l2-4z"/></svg>
+            </div>
+            <div class="card-label"><span class="card-dot" style="background:var(--income)"></span>Total Income</div>
+            <div class="card-value" style="color:var(--income)" id="totalIncome">$0.00</div>
+            <div class="card-change up">↑ 12% from last month</div>
+          </div>
+          <div class="card expense-card">
+            <div class="card-icon" style="background:rgba(245,66,114,0.1)">
+              <svg width="18" height="18" viewBox="0 0 20 20" fill="#f54272"><rect x="4" y="9" width="12" height="2" rx="1"/></svg>
+            </div>
+            <div class="card-label"><span class="card-dot" style="background:var(--expense)"></span>Total Expenses</div>
+            <div class="card-value" style="color:var(--expense)" id="totalExpenses">$0.00</div>
+            <div class="card-change down">↑ 3.1% from last month</div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Balance Trend</div>
+                <div class="chart-sub">Monthly income vs expenses</div>
+              </div>
+              <div class="chart-legend">
+                <div class="legend-item"><div class="legend-dot" style="background:var(--income)"></div>Income</div>
+                <div class="legend-item"><div class="legend-dot" style="background:var(--expense)"></div>Expense</div>
+              </div>
+            </div>
+            <canvas id="lineChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Spending Breakdown</div>
+                <div class="chart-sub">By category</div>
+              </div>
+            </div>
+            <canvas id="doughnutChart"></canvas>
+          </div>
+        </div>
+
+        <div class="section-title">Recent Transactions</div>
+        <div class="txn-section" id="recentTxnList"></div>
+      </div>
+
+      <!-- TRANSACTIONS PAGE -->
+      <div class="page" id="page-transactions">
+        <div class="txn-section">
+          <div class="txn-header">
+            <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+              <button class="filter-btn active" onclick="filterType('all',this)">All</button>
+              <button class="filter-btn" onclick="filterType('income',this)">Income</button>
+              <button class="filter-btn" onclick="filterType('expense',this)">Expense</button>
+              <select class="filter-select" onchange="filterCat(this.value)" id="catFilter">
+                <option value="all">All Categories</option>
+                <option value="Food">Food</option>
+                <option value="Transport">Transport</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Health">Health</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Salary">Salary</option>
+                <option value="Investment">Investment</option>
+                <option value="Utilities">Utilities</option>
+                <option value="Other">Other</option>
+              </select>
+              <select class="filter-select" onchange="sortTxn(this.value)">
+                <option value="date-desc">Newest First</option>
+                <option value="date-asc">Oldest First</option>
+                <option value="amount-desc">Highest Amount</option>
+                <option value="amount-asc">Lowest Amount</option>
+              </select>
+            </div>
+            <button class="add-btn" id="addBtn" onclick="openModal()">
+              <svg width="12" height="12" viewBox="0 0 12 12" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" fill="none"><path d="M6 1v10M1 6h10"/></svg>
+              Add Transaction
+            </button>
+          </div>
+          <div id="fullTxnList"></div>
+        </div>
+      </div>
+
+      <!-- INSIGHTS PAGE -->
+      <div class="page" id="page-insights">
+        <div class="insights-row">
+          <div class="insight-card">
+            <div class="insight-title">🔥 Highest Spending</div>
+            <div class="insight-value" id="topCatName" style="color:var(--accent3)">—</div>
+            <div class="insight-desc" id="topCatAmt">Loading...</div>
+            <div class="spend-bar" id="spendBars"></div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-title">📊 Monthly Comparison</div>
+            <div class="insight-value" style="color:var(--accent2)">Apr vs Mar</div>
+            <div class="insight-desc">Spending change by category</div>
+            <div class="comparison-bars" id="compBars"></div>
+          </div>
+          <div class="insight-card">
+            <div class="insight-title">💡 Smart Observation</div>
+            <div class="insight-value" style="color:var(--income)" id="savingsRate">—</div>
+            <div class="insight-desc" id="obsText">Savings rate this month</div>
+            <div style="margin-top:14px; padding-top:14px; border-top:1px solid var(--border)">
+              <div class="insight-title" style="margin-bottom:6px">📅 Avg Daily Expense</div>
+              <div style="font-family:'DM Mono',monospace; font-size:16px; font-weight:500" id="avgDaily">—</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="charts-row">
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Income vs Expense Trend</div>
+                <div class="chart-sub">Past 6 months</div>
+              </div>
+            </div>
+            <canvas id="barChart"></canvas>
+          </div>
+          <div class="chart-card">
+            <div class="chart-header">
+              <div>
+                <div class="chart-title">Category Distribution</div>
+                <div class="chart-sub">Expense split</div>
+              </div>
+            </div>
+            <canvas id="pieChart2"></canvas>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </main>
+</div>
+
+<!-- ADD TRANSACTION MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal">
+    <div class="modal-title">Add Transaction</div>
+    <div class="form-row">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="f-name" type="text" placeholder="e.g. Netflix Subscription">
+    </div>
+    <div class="form-row-2">
+      <div>
+        <label class="form-label">Amount ($)</label>
+        <input class="form-input" id="f-amount" type="number" placeholder="0.00" step="0.01" min="0">
+      </div>
+      <div>
+        <label class="form-label">Type</label>
+        <select class="form-input" id="f-type">
+          <option value="expense">Expense</option>
+          <option value="income">Income</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-row-2">
+      <div>
+        <label class="form-label">Category</label>
+        <select class="form-input" id="f-cat">
+          <option>Food</option>
+          <option>Transport</option>
+          <option>Shopping</option>
+          <option>Health</option>
+          <option>Entertainment</option>
+          <option>Utilities</option>
+          <option>Salary</option>
+          <option>Investment</option>
+          <option>Other</option>
+        </select>
+      </div>
+      <div>
+        <label class="form-label">Date</label>
+        <input class="form-input" id="f-date" type="date">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="addTransaction()">Save Transaction</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/data.js"></script>
+<script src="js/charts.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
